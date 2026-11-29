@@ -2,8 +2,7 @@ const { copyFile, mkdir, writeFile } = require("node:fs/promises");
 const { basename, join } = require("node:path");
 const abstracts = require("../src/data/publication-abstracts.json");
 const { siteMetadata } = require("../gatsby-config");
-
-const pilotKey = "wen2025cartesian";
+const { publicationPath } = require("./publication-urls");
 const authorOverrides = {
   // The PDF and IEEE byline use a different order from the display bibliography.
   kurniawan2022extending: [
@@ -19,49 +18,40 @@ const authorOverrides = {
 
 async function buildPublicationPages(references, publicDirectory, reporter) {
   const siteUrl = new URL(siteMetadata.siteUrl);
-  const entries = references.filter(({ key, file }) => {
-    if (!file) return false;
-    if (abstracts[key]) return true;
-
-    reporter.warn(
-      `Skipping Scholar page for ${key}: add its abstract to publication-abstracts.json.`,
-    );
-    return false;
-  });
+  const entries = references.filter(({ file }) => file);
   const urls = await Promise.all(
     entries.map(async (reference) => {
       const { key, file, title } = reference;
       const abstract = abstracts[key];
       const authors = authorOverrides[key] || reference.authors;
-      const slug = key === pilotKey ? "cartesian-atomic-moment" : key;
-      if (
-        !/^[a-z0-9-]+$/.test(slug) ||
-        !title ||
-        !authors?.length ||
-        !/^\d{4}$/.test(reference.year)
-      ) {
-        throw new Error(`Incomplete Scholar metadata for ${key}`);
-      }
-
-      const url = new URL(`/publications/${slug}/`, siteUrl);
-      const directory = join(publicDirectory, "publications", slug);
+      const path = publicationPath(key);
+      const url = new URL(path, siteUrl);
+      const directory = join(publicDirectory, path);
       const pdf = basename(file);
       await mkdir(directory, { recursive: true });
-      await Promise.all([
-        copyFile(
-          join(__dirname, "../src/content_data", file),
-          join(directory, pdf),
-        ),
-        writeFile(
-          join(directory, "index.html"),
-          renderPaper(reference, authors, abstract, url, pdf),
-        ),
-      ]);
+      await copyFile(
+        join(__dirname, "../src/content_data", file),
+        join(directory, pdf),
+      );
+      if (!abstract) {
+        reporter.warn(
+          `Skipping Scholar page for ${key}: add its abstract to publication-abstracts.json.`,
+        );
+        return null;
+      }
+      if (!title || !authors?.length || !/^\d{4}$/.test(reference.year)) {
+        throw new Error(`Incomplete Scholar metadata for ${key}`);
+      }
+      await writeFile(
+        join(directory, "index.html"),
+        renderPaper(reference, authors, abstract, url, pdf),
+      );
       return url.href;
     }),
   );
 
   const locations = urls
+    .filter(Boolean)
     .sort()
     .map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`);
   const sitemap =

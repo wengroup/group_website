@@ -10,11 +10,7 @@ const query = graphql`
           title
           journal
           booktitle
-          file {
-            id
-            publicURL
-            relativePath
-          }
+          publicationPdfUrl
           year
           doi
           author
@@ -68,7 +64,7 @@ const Publications = () => {
                     </span>
                     <div className="ml-7">
                       <a
-                        href={item.node.file?.publicURL || "#"}
+                        href={item.node.publicationPdfUrl || "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="paper-link hover:underline font-medium"
