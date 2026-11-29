@@ -1,4 +1,0 @@
-User-agent: *
-Disallow:
-
-Sitemap: https://wengroup.github.io/scholar-sitemap.xml

@@ -8,15 +8,14 @@ exports.onCreatePage = ({ page, actions }) => {
   }
 };
 
-// Scholar expects the full-text PDF next to its abstract page. Copy the
-// existing source at build time so both URLs serve the same file.
-exports.onPostBuild = async () => {
-  const { copyFile } = require("node:fs/promises");
+// Generate Scholar pages after Gatsby renders the existing site.
+exports.onPostBuild = async ({ getNodesByType, reporter }) => {
   const { join } = require("node:path");
-  const filename = "202505-CAMP-Wen-npjComputMat.pdf";
+  const buildPublicationPages = require("./scripts/build-publication-pages");
 
-  await copyFile(
-    join(__dirname, "src", "content_data", "papers", filename),
-    join(__dirname, "public", "publications", "cartesian-atomic-moment", filename)
+  await buildPublicationPages(
+    getNodesByType("Reference"),
+    join(__dirname, "public"),
+    reporter,
   );
 };
