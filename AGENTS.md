@@ -12,9 +12,11 @@ When moving a member to the Alumni page, order profiles by when each member
 left the group. The newest alumni belong at the top and the oldest at the bottom.
 Use the alumniOrder frontmatter field to set this order (1 appears first).
 
-## Publication dates and PDF filenames
+## Publication pages
 
-Use the publisher's publication date for each paper. Record the full date in
-both bibliographies when available. Prefix the archived and website PDF filenames
-with the publication year and month (`YYYYMM-`), and keep the website BibTeX
-`file` field in sync when a PDF is renamed.
+Every new paper must have a dedicated page at `/publications/<key>/`, where
+`<key>` is its BibTeX key. Add the paper’s abstract under that key in
+`src/data/publication-abstracts.json` so the existing generator builds the page.
+After a production build, verify that the page contains the abstract, a working
+PDF link, and Google Scholar citation metadata with one author tag per author in
+published order. Confirm that `scholar-sitemap.xml` includes the page URL.

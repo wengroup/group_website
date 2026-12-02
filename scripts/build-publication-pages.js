@@ -23,7 +23,8 @@ async function buildPublicationPages(references, publicDirectory, reporter) {
     entries.map(async (reference) => {
       const { key, file, title } = reference;
       const abstract = abstracts[key];
-      const authors = authorOverrides[key] || reference.authors;
+      // papers.bib stores display names separated by commas and a final "and".
+      const authors = authorOverrides[key] || reference.author?.split(/,\s+|\s+and\s+/);
       const path = publicationPath(key);
       const url = new URL(path, siteUrl);
       const directory = join(publicDirectory, path);

@@ -1,3 +1,8 @@
+# December 1, 2026
+Our paper **Strain-dependent ionic transport in Li₃YCl₆ solid electrolytes**
+appears in _Physical Review Materials_.
+https://doi.org/10.1103/zdtx-fvdl
+
 # November 17, 2026
 Our paper **Reusable operators for irreducible Cartesian tensor decomposition and coupling**
 is published in _J. Chem. Phys._ https://doi.org/10.1063/5.0359423
